@@ -3,6 +3,8 @@ import { useState } from "react";
 const purple = "#6C3EF5";
 const purpleLight = "#EDE9FE";
 
+const SCREENS = ["welcome", "login", "create", "settings"];
+
 function FloatingInput({ label, type = "text", value, onChange, required }) {
   const [focused, setFocused] = useState(false);
   return (
@@ -29,6 +31,54 @@ function FloatingInput({ label, type = "text", value, onChange, required }) {
           transition: "border-color 0.2s",
         }}
       />
+    </div>
+  );
+}
+
+function BottomNav({ screen, setScreen }) {
+  const index = SCREENS.indexOf(screen);
+  const total = SCREENS.length;
+  const canPrev = index > 0;
+  const canNext = index < total - 1;
+
+  const btnStyle = (enabled) => ({
+    background: "none", border: "none",
+    cursor: enabled ? "pointer" : "not-allowed",
+    padding: 6, opacity: enabled ? 1 : 0.3,
+  });
+
+  return (
+    <div style={{
+      borderTop: "1px solid #E5E7EB",
+      padding: "12px 20px",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      background: "#fff",
+    }}>
+      <button onClick={() => setScreen("welcome")} title="Home" style={btnStyle(true)}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke={screen === "welcome" ? purple : "#6B7280"}
+          strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      </button>
+      <button onClick={() => canPrev && setScreen(SCREENS[index - 1])} style={btnStyle(canPrev)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+          stroke="#6B7280" strokeWidth="2.5" strokeLinecap="round">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+      <span style={{ fontSize: 13, color: "#6B7280", fontWeight: 500 }}>
+        {index + 1} of {total}
+      </span>
+      <button onClick={() => canNext && setScreen(SCREENS[index + 1])} style={btnStyle(canNext)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+          stroke="#6B7280" strokeWidth="2.5" strokeLinecap="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
     </div>
   );
 }
@@ -66,6 +116,7 @@ function LoginScreen({ onLogin, onBack }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const active = email.trim() && password.trim();
+
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "40px 24px 32px" }}>
       <h1 style={{ fontSize: 26, fontWeight: 700, color: "#1A1A2E", margin: "0 0 10px", lineHeight: 1.25 }}>
@@ -84,7 +135,8 @@ function LoginScreen({ onLogin, onBack }) {
           borderRadius: 8, padding: "16px 0", fontSize: 15, fontWeight: 600,
           cursor: active ? "pointer" : "not-allowed", width: "100%", marginTop: 8,
           fontFamily: "'DM Sans', sans-serif", transition: "background 0.2s",
-        }}>
+        }}
+      >
         Login
       </button>
       <button onClick={onBack} style={{
@@ -100,9 +152,13 @@ function LoginScreen({ onLogin, onBack }) {
 
 function CreateAccountScreen({ onSubmit, onBack }) {
   const [form, setForm] = useState({
-    name: "", phone: "", email: "", password: "", company: "", agency: "yes"
+    name: "", phone: "", email: "", password: "", company: "", agency: "yes",
   });
   const set = key => e => setForm(f => ({ ...f, [key]: e.target.value }));
+
+  // All required fields must be filled
+  const isValid = form.name.trim() && form.phone.trim() && form.email.trim() && form.password.trim();
+
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "40px 24px 32px", overflowY: "auto" }}>
       <h1 style={{ fontSize: 26, fontWeight: 700, color: "#1A1A2E", margin: "0 0 28px", lineHeight: 1.25 }}>
@@ -130,12 +186,16 @@ function CreateAccountScreen({ onSubmit, onBack }) {
           ))}
         </div>
       </div>
-      <button onClick={onSubmit} style={{
-        background: purple, color: "#fff", border: "none",
-        borderRadius: 8, padding: "16px 0", fontSize: 15, fontWeight: 600,
-        cursor: "pointer", width: "100%",
-        fontFamily: "'DM Sans', sans-serif",
-      }}>
+      <button
+        onClick={() => isValid && onSubmit()}
+        style={{
+          background: isValid ? purple : "#C4C4C4",
+          color: "#fff", border: "none",
+          borderRadius: 8, padding: "16px 0", fontSize: 15, fontWeight: 600,
+          cursor: isValid ? "pointer" : "not-allowed", width: "100%",
+          fontFamily: "'DM Sans', sans-serif", transition: "background 0.2s",
+        }}
+      >
         Create Account
       </button>
       <button onClick={onBack} style={{
@@ -149,7 +209,7 @@ function CreateAccountScreen({ onSubmit, onBack }) {
   );
 }
 
-function AccountSettingsScreen({ onBack }) {
+function AccountSettingsScreen() {
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
       <div style={{ padding: "28px 20px 20px", borderBottom: "1px solid #E5E7EB" }}>
@@ -176,7 +236,8 @@ function AccountSettingsScreen({ onBack }) {
               display: "flex", alignItems: "center", justifyContent: "center",
               border: "2px solid #F7F7F8",
             }}>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
                 <circle cx="12" cy="13" r="4" />
               </svg>
@@ -188,28 +249,11 @@ function AccountSettingsScreen({ onBack }) {
           </div>
         </div>
       </div>
-
-      <div style={{ padding: "20px 20px 0", borderBottom: "1px solid #E5E7EB", paddingBottom: 20 }}>
+      <div style={{ padding: "20px", borderBottom: "1px solid #E5E7EB" }}>
         <p style={{ fontSize: 14, color: "#6B7280", lineHeight: 1.75, margin: 0 }}>
           Lorem Ipsum Dolor Sit Amet, Consetetur Sadipscing Elitr, Sed Diam Nonumy Eirmod Tempor
           Invidunt Ut Labore Et Dolore Magna Aliquyam Erat, Sed Diam
         </p>
-      </div>
-
-      <div style={{ marginTop: "auto", borderTop: "1px solid #E5E7EB", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <button onClick={onBack} title="Home" style={{ background: "none", border: "none", cursor: "pointer", padding: 6 }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            <polyline points="9 22 9 12 15 12 15 22" />
-          </svg>
-        </button>
-        <button style={{ background: "none", border: "none", cursor: "pointer", padding: 6 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth="2.5" strokeLinecap="round"><polyline points="15 18 9 12 15 6" /></svg>
-        </button>
-        <span style={{ fontSize: 13, color: "#6B7280", fontWeight: 500 }}>4 of 4</span>
-        <button style={{ background: "none", border: "none", cursor: "pointer", padding: 6 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth="2.5" strokeLinecap="round"><polyline points="9 18 15 12 9 6" /></svg>
-        </button>
       </div>
     </div>
   );
@@ -217,6 +261,7 @@ function AccountSettingsScreen({ onBack }) {
 
 export default function App() {
   const [screen, setScreen] = useState("welcome");
+
   return (
     <div style={{
       minHeight: "100vh", background: "#E5E7EB",
@@ -250,8 +295,10 @@ export default function App() {
           />
         )}
         {screen === "settings" && (
-          <AccountSettingsScreen onBack={() => setScreen("welcome")} />
+          <AccountSettingsScreen />
         )}
+
+        <BottomNav screen={screen} setScreen={setScreen} />
       </div>
     </div>
   );
